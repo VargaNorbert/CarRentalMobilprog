@@ -1,7 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using Microsoft.Maui.Controls;
+using Microsoft.Maui.ApplicationModel;
 using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
@@ -51,7 +51,6 @@ namespace CarRental
 
             try
             {
-                // navigate to UpdateMyRentPage and pass rent id
                 await Shell.Current.GoToAsync($"UpdateMyRentPage?rentId={rent.Id}");
             }
             catch (Exception ex)
@@ -68,7 +67,6 @@ namespace CarRental
 
             try
             {
-                // ask user for confirmation
                 var page = Application.Current?.MainPage;
                 if (page == null)
                 {
@@ -81,8 +79,6 @@ namespace CarRental
                     return;
 
                 await rentDb.DeleteRentAsync(rent);
-
-                // remove from collection so UI updates immediately
                 Rents.Remove(rent);
 
                 WeakReferenceMessenger.Default.Send("Rent deleted.");
@@ -90,6 +86,32 @@ namespace CarRental
             catch (Exception ex)
             {
                 WeakReferenceMessenger.Default.Send($"Failed to delete rent: {ex.Message}");
+            }
+        }
+
+        [RelayCommand]
+        private async Task ShareRentAsync(Rent rent)
+        {
+            if (rent is null)
+                return;
+
+            try
+            {
+                var carInfo = $"Car Id: {rent.CarId}";
+                var renter = string.IsNullOrWhiteSpace(rent.RenterName) ? "Unknown renter" : rent.RenterName;
+                var text = $"Booking for {renter}\n{carInfo}\nFrom: {rent.RentDate:d}\nTo: {rent.ReturnDate:d}\nTotal: {rent.TotalPrice:C}";
+
+                var request = new ShareTextRequest
+                {
+                    Text = text,
+                    Title = "Share booking"
+                };
+
+                await Share.RequestAsync(request);
+            }
+            catch (Exception ex)
+            {
+                WeakReferenceMessenger.Default.Send($"Failed to share booking: {ex.Message}");
             }
         }
     }
