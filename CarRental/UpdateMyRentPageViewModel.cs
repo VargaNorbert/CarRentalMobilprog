@@ -1,0 +1,139 @@
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
+using System;
+using System.Threading.Tasks;
+
+namespace CarRental
+{
+    public partial class UpdateMyRentPageViewModel : ObservableObject
+    {
+        readonly ICarDatabase carDb;
+        readonly IRentDatabase rentDb;
+        Rent? loadedRent;
+
+        public UpdateMyRentPageViewModel(ICarDatabase carDb, IRentDatabase rentDb)
+        {
+            this.carDb = carDb;
+            this.rentDb = rentDb;
+        }
+
+        [ObservableProperty]
+        int id;
+
+        [ObservableProperty]
+        int carId;
+
+        [ObservableProperty]
+        string? carBrand;
+
+        [ObservableProperty]
+        string? carImageUrl;
+
+        [ObservableProperty]
+        string? renterName;
+
+        [ObservableProperty]
+        DateTime rentDate = DateTime.Today;
+
+        [ObservableProperty]
+        DateTime returnDate = DateTime.Today.AddDays(1);
+
+        [ObservableProperty]
+        bool isReturned;
+
+        [ObservableProperty]
+        decimal totalPrice;
+
+        public async Task LoadRentAsync(int rentId)
+        {
+            var r = await rentDb.GetRentAsync(rentId);
+            if (r == null)
+            {
+                WeakReferenceMessenger.Default.Send("Rent not found.");
+                return;
+            }
+
+            loadedRent = r;
+            Id = r.Id;
+            CarId = r.CarId;
+            RenterName = r.RenterName;
+            RentDate = r.RentDate;
+            ReturnDate = r.ReturnDate;
+            IsReturned = r.IsReturned;
+            TotalPrice = r.TotalPrice;
+
+            var car = await carDb.GetCarAsync(r.CarId);
+            if (car != null)
+            {
+                CarBrand = car.Brand;
+                CarImageUrl = car.ImageUrl;
+            }
+
+            await CalculateTotalAsync();
+        }
+
+        partial void OnRentDateChanged(DateTime value) => _ = CalculateTotalAsync();
+        partial void OnReturnDateChanged(DateTime value) => _ = CalculateTotalAsync();
+
+        async Task CalculateTotalAsync()
+        {
+            if (CarId == 0)
+            {
+                TotalPrice = 0;
+                return;
+            }
+
+            var car = await carDb.GetCarAsync(CarId);
+            decimal daily = car?.DailyRentPrice ?? 0m;
+
+            var days = (ReturnDate - RentDate).Days;
+            if (days < 1) days = 1;
+            TotalPrice = daily * days;
+        }
+
+        [RelayCommand]
+        public async Task SaveAsync()
+        {
+            if (loadedRent == null)
+            {
+                WeakReferenceMessenger.Default.Send("No rent loaded.");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(RenterName))
+            {
+                WeakReferenceMessenger.Default.Send("Please enter renter name.");
+                return;
+            }
+
+            try
+            {
+                loadedRent.RenterName = RenterName!;
+                loadedRent.RentDate = RentDate;
+                loadedRent.ReturnDate = ReturnDate;
+                loadedRent.IsReturned = IsReturned;
+                loadedRent.TotalPrice = TotalPrice;
+
+                await rentDb.UpdateRentAsync(loadedRent);
+
+                if (IsReturned)
+                {
+                    var car = await carDb.GetCarAsync(CarId);
+                    if (car != null && !car.IsAvailable)
+                    {
+                        car.IsAvailable = true;
+                        await carDb.UpdateCarAsync(car);
+                    }
+                }
+
+                WeakReferenceMessenger.Default.Send("Rent updated.");
+                await Shell.Current.GoToAsync("..");
+            }
+            catch (Exception ex)
+            {
+                WeakReferenceMessenger.Default.Send($"Failed to save rent: {ex.Message}");
+            }
+        }
+    }
+}

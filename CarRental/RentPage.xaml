@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="CarRental.RentPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:CarRental"
+             xmlns:sys="clr-namespace:System;assembly=netstandard"
+             Title="Rent Car">
+    <ContentPage.Content>
+        <ScrollView>
+            <VerticalStackLayout Padding="12" Spacing="12">
+                <Border Padding="8">
+                    <Grid ColumnDefinitions="120,*" RowDefinitions="Auto">
+                        <Image Source="{Binding Car.ImageUrl}" Aspect="AspectFill" HeightRequest="120" WidthRequest="120" />
+                        <VerticalStackLayout Grid.Column="1" Padding="8" Spacing="6">
+                            <Label Text="{Binding Car.Brand}" FontAttributes="Bold" FontSize="18" />
+                            <Label Text="{Binding Car.LicensePlateNumber}" />
+                            <Label Text="{Binding Car.Seat, StringFormat='Seats: {0}'}" />
+                            <Label Text="{Binding Car.DailyRentPrice, StringFormat='Daily: {0:C0}'}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+                <Border Padding="12">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Renter name" />
+                        <Entry Text="{Binding RenterName}" Placeholder="Full name" />
+
+                        <Label Text="Rent date" />
+                        <!-- cannot pick before today -->
+                        <DatePicker Date="{Binding RentDate, Mode=TwoWay}" MinimumDate="{x:Static sys:DateTime.Today}" />
+
+                        <Label Text="Return date" />
+                        <!-- cannot pick before start date (bound to RentDate) -->
+                        <DatePicker Date="{Binding ReturnDate, Mode=TwoWay}" MinimumDate="{Binding RentDate}" />
+
+                        <Label Text="{Binding TotalPrice, StringFormat='Total: {0:C0}'}" FontAttributes="Bold" />
+                        <Button Text="Confirm Rent" Command="{Binding SaveRentCommand}" BackgroundColor="#2196F3" TextColor="White" CornerRadius="6" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </ContentPage.Content>
+</ContentPage>
