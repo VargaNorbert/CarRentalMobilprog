@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using System;
 using System.Threading.Tasks;
+using System.Linq;
 
 namespace CarRental
 {
@@ -109,6 +110,14 @@ namespace CarRental
 
             try
             {
+                // Check overlapping rents but ignore the current rent record
+                var overlaps = await rentDb.GetOverlappingRentsAsync(CarId, RentDate.Date, ReturnDate.Date);
+                if (overlaps != null && overlaps.Any(r => r.Id != loadedRent.Id))
+                {
+                    WeakReferenceMessenger.Default.Send("Another booking exists for the selected period. Update not allowed.");
+                    return;
+                }
+
                 loadedRent.RenterName = RenterName!;
                 loadedRent.RentDate = RentDate;
                 loadedRent.ReturnDate = ReturnDate;

@@ -13,5 +13,6 @@ namespace CarRental
         Task UpdateRentAsync(Rent rent);
         Task DeleteRentAsync(Rent rent);
         Task InsertRentAsync(Rent rent);
+        Task<List<Rent>> GetOverlappingRentsAsync(int carId, DateTime start, DateTime end);
     }
 }

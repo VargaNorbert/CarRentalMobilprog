@@ -10,12 +10,11 @@
     <ScrollView>
         <VerticalStackLayout Padding="12" Spacing="12">
             <Frame CornerRadius="8" Padding="8" HasShadow="True">
-                <Grid ColumnDefinitions="100,*" RowDefinitions="Auto">
-                    <Image Source="{Binding CarImageUrl}" Aspect="AspectFill" HeightRequest="100" WidthRequest="100" />
-                    <VerticalStackLayout Grid.Column="1" Padding="8" Spacing="4">
-                        <Label Text="{Binding CarBrand}" FontAttributes="Bold" FontSize="16" />
-                        <Label Text="{Binding CarId, StringFormat='Car Id: {0}'}" FontSize="12" />
-                    </VerticalStackLayout>
+                <Grid>
+                    <HorizontalStackLayout>
+                        <Image Source="{Binding CarImageUrl}" Aspect="AspectFill" HeightRequest="100" WidthRequest="100" />
+                        <Label Text="{Binding CarBrand}" FontAttributes="Bold" FontSize="16" VerticalTextAlignment="Center" Margin="10"/>
+                    </HorizontalStackLayout>
                 </Grid>
             </Frame>
 

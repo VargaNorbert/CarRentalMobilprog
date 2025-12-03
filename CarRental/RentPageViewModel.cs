@@ -81,6 +81,7 @@ namespace CarRental
             TotalPrice = Car.DailyRentPrice * days;
         }
 
+        // modify SaveRentAsync to check for overlapping rents before inserting
         [RelayCommand]
         public async Task SaveRentAsync()
         {
@@ -98,6 +99,14 @@ namespace CarRental
 
             try
             {
+                // check for overlapping bookings
+                var overlaps = await rentDb.GetOverlappingRentsAsync(Car.Id, RentDate.Date, ReturnDate.Date);
+                if (overlaps != null && overlaps.Count > 0)
+                {
+                    WeakReferenceMessenger.Default.Send("This car is already booked for the selected period.");
+                    return;
+                }
+
                 var rent = new Rent
                 {
                     CarId = Car.Id,

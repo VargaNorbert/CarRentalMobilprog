@@ -99,5 +99,14 @@ namespace CarRental
         {
             await database.InsertAsync(rent);
         }
+
+        public async Task<List<Rent>> GetOverlappingRentsAsync(int carId, DateTime start, DateTime end)
+        {
+            // overlap: existing.ReturnDate >= start && existing.RentDate <= end
+            // exclude rents already returned (IsReturned == true)
+            return await database.Table<Rent>()
+                .Where(r => r.CarId == carId && r.IsReturned == false && r.ReturnDate >= start && r.RentDate <= end)
+                .ToListAsync();
+        }
     }
 }
