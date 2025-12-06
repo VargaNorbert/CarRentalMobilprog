@@ -49,6 +49,9 @@
                                 <Button Text="Share"
                                         Command="{Binding Source={x:Reference RentsCollection}, Path=BindingContext.ShareRentCommand}"
                                         CommandParameter="{Binding .}" />
+                                <Button Text="Return"
+                                        Command="{Binding Source={x:Reference RentsCollection}, Path=BindingContext.ReturnCarCommand}"
+                                        CommandParameter="{Binding .}" />
                             </HorizontalStackLayout>
                         </VerticalStackLayout>
                     </Border>

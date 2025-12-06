@@ -114,5 +114,25 @@ namespace CarRental
                 WeakReferenceMessenger.Default.Send($"Failed to share booking: {ex.Message}");
             }
         }
+
+        [RelayCommand]
+        private async Task ReturnCar(Rent rent)
+        {
+            if (!MediaPicker.Default.IsCaptureSupported) return;
+
+            var photo = await MediaPicker.Default.CapturePhotoAsync();
+            if ( photo != null )
+            {
+                string localPath = Path.Combine(FileSystem.Current.AppDataDirectory, photo.FileName);
+                if(!File.Exists(localPath))
+                {
+                    using var stream = await photo.OpenReadAsync();
+                    using var localFileStream = File.OpenWrite(localPath);
+                    await stream.CopyToAsync(localFileStream);
+                }
+                rent.ReturnImageUrl = localPath;
+                rent.IsReturned = true;
+            }
+        }
     }
 }
