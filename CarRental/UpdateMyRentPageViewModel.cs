@@ -144,5 +144,46 @@ namespace CarRental
                 WeakReferenceMessenger.Default.Send($"Failed to save rent: {ex.Message}");
             }
         }
+
+        [RelayCommand]
+        public async Task DeleteAsync()
+        {
+            if (loadedRent == null)
+            {
+                WeakReferenceMessenger.Default.Send("No rent loaded.");
+                return;
+            }
+
+            try
+            {
+                var page = Application.Current?.MainPage;
+                if (page == null)
+                {
+                    WeakReferenceMessenger.Default.Send("Unable to confirm delete (no active page).");
+                    return;
+                }
+
+                var confirm = await page.DisplayAlert("Delete rent", "Are you sure you want to delete this rent?", "Yes", "No");
+                if (!confirm)
+                    return;
+
+                await rentDb.DeleteRentAsync(loadedRent);
+
+                // If the rent wasn't returned, free the car
+                var car = await carDb.GetCarAsync(loadedRent.CarId);
+                if (car != null && !car.IsAvailable)
+                {
+                    car.IsAvailable = true;
+                    await carDb.UpdateCarAsync(car);
+                }
+
+                WeakReferenceMessenger.Default.Send("Rent deleted.");
+                await Shell.Current.GoToAsync("..");
+            }
+            catch (Exception ex)
+            {
+                WeakReferenceMessenger.Default.Send($"Failed to delete rent: {ex.Message}");
+            }
+        }
     }
 }

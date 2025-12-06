@@ -43,9 +43,6 @@
                                 <Button Text="Update"
                                         Command="{Binding Source={x:Reference RentsCollection}, Path=BindingContext.UpdateRentCommand}"
                                         CommandParameter="{Binding .}" />
-                                <Button Text="Delete"
-                                        Command="{Binding Source={x:Reference RentsCollection}, Path=BindingContext.DeleteRentCommand}"
-                                        CommandParameter="{Binding .}" />
                                 <Button Text="Share"
                                         Command="{Binding Source={x:Reference RentsCollection}, Path=BindingContext.ShareRentCommand}"
                                         CommandParameter="{Binding .}" />

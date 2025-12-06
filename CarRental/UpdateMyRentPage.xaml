@@ -27,18 +27,21 @@
             <Label Text="Return date" />
             <DatePicker Date="{Binding ReturnDate}" />
 
-            <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
-                <Label Text="Returned" VerticalOptions="Center" />
-                <Switch IsToggled="{Binding IsReturned}" />
-            </HorizontalStackLayout>
-
             <Label Text="{Binding TotalPrice, StringFormat='Total: {0:C}'}" FontAttributes="Bold" />
 
-            <Button Text="Save"
-                    Command="{Binding SaveCommand}"
-                    BackgroundColor="#2196F3"
-                    TextColor="White"
-                    CornerRadius="6" />
+            <HorizontalStackLayout Spacing="12">
+                <Button Text="Save"
+                        Command="{Binding SaveCommand}"
+                        BackgroundColor="#2196F3"
+                        TextColor="White"
+                        CornerRadius="6" />
+
+                <Button Text="Delete"
+                        Command="{Binding DeleteCommand}"
+                        BackgroundColor="#D32F2F"
+                        TextColor="White"
+                        CornerRadius="6" />
+            </HorizontalStackLayout>
 
         </VerticalStackLayout>
     </ScrollView>
