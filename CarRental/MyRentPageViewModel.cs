@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Maui.ApplicationModel;
 using System;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Threading.Tasks;
 
 namespace CarRental
@@ -118,20 +119,65 @@ namespace CarRental
         [RelayCommand]
         private async Task ReturnCar(Rent rent)
         {
-            if (!MediaPicker.Default.IsCaptureSupported) return;
+            if (rent is null)
+                return;
 
-            var photo = await MediaPicker.Default.CapturePhotoAsync();
-            if ( photo != null )
+            var page = Application.Current?.MainPage;
+            if (page == null)
             {
-                string localPath = Path.Combine(FileSystem.Current.AppDataDirectory, photo.FileName);
-                if(!File.Exists(localPath))
+                WeakReferenceMessenger.Default.Send("Unable to start return flow (no active page).");
+                return;
+            }
+
+            // Show informative popup and ask whether to proceed
+            var info = "Take a picture of the car when you parked it on the spot.\n\n" +
+                       "We need access to your camera to capture the photo.";
+            var proceed = await page.DisplayAlert("Return car - Take photo", info, "Take photo", "Cancel");
+            if (!proceed)
+                return;
+
+            try
+            {
+                // Request camera permission if not already granted
+                var currentStatus = await Permissions.CheckStatusAsync<Permissions.Camera>();
+                if (currentStatus != PermissionStatus.Granted)
                 {
-                    using var stream = await photo.OpenReadAsync();
-                    using var localFileStream = File.OpenWrite(localPath);
-                    await stream.CopyToAsync(localFileStream);
+                    currentStatus = await Permissions.RequestAsync<Permissions.Camera>();
                 }
-                rent.ReturnImageUrl = localPath;
-                rent.IsReturned = true;
+
+                if (currentStatus != PermissionStatus.Granted)
+                {
+                    WeakReferenceMessenger.Default.Send("Camera permission is required to take a photo.");
+                    return;
+                }
+
+                if (!MediaPicker.Default.IsCaptureSupported)
+                {
+                    WeakReferenceMessenger.Default.Send("Camera capture not supported on this device.");
+                    return;
+                }
+
+                var photo = await MediaPicker.Default.CapturePhotoAsync();
+                if (photo != null)
+                {
+                    string localPath = Path.Combine(FileSystem.Current.AppDataDirectory, photo.FileName);
+                    if (!File.Exists(localPath))
+                    {
+                        using var stream = await photo.OpenReadAsync();
+                        using var localFileStream = File.OpenWrite(localPath);
+                        await stream.CopyToAsync(localFileStream);
+                    }
+                    rent.ReturnImageUrl = localPath;
+                    rent.IsReturned = true;
+                }
+            }
+            catch (FeatureNotSupportedException)
+            {
+                WeakReferenceMessenger.Default.Send("Camera feature not supported on this device.");
+            }
+            catch (Exception ex)
+            {
+                WeakReferenceMessenger.Default.Send($"Failed to capture photo: {ex.Message}");
             }
         }
     }
