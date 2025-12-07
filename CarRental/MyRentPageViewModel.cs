@@ -167,8 +167,19 @@ namespace CarRental
                         using var localFileStream = File.OpenWrite(localPath);
                         await stream.CopyToAsync(localFileStream);
                     }
+
+                    // update in-memory model and persist immediately
                     rent.ReturnImageUrl = localPath;
                     rent.IsReturned = true;
+
+                    try
+                    {
+                        await rentDb.UpdateRentAsync(rent);
+                    }
+                    catch (Exception ex)
+                    {
+                        WeakReferenceMessenger.Default.Send($"Failed to save return info: {ex.Message}");
+                    }
                 }
             }
             catch (FeatureNotSupportedException)

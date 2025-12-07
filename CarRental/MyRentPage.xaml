@@ -40,9 +40,28 @@
                             </HorizontalStackLayout>
 
                             <HorizontalStackLayout Spacing="12">
+                                <!-- Update button shown when NOT returned -->
                                 <Button Text="Update"
                                         Command="{Binding Source={x:Reference RentsCollection}, Path=BindingContext.UpdateRentCommand}"
-                                        CommandParameter="{Binding .}" />
+                                        CommandParameter="{Binding .}">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsReturned}" Value="True">
+                                            <Setter Property="IsVisible" Value="False" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+
+                                <!-- Info button shown when returned; still navigates to update page -->
+                                <Button Text="Info"
+                                        Command="{Binding Source={x:Reference RentsCollection}, Path=BindingContext.UpdateRentCommand}"
+                                        CommandParameter="{Binding .}">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsReturned}" Value="False">
+                                            <Setter Property="IsVisible" Value="False" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+
                                 <Button Text="Share"
                                         Command="{Binding Source={x:Reference RentsCollection}, Path=BindingContext.ShareRentCommand}"
                                         CommandParameter="{Binding .}" />

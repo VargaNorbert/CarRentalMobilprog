@@ -19,28 +19,78 @@
             </Frame>
 
             <Label Text="Renter name" />
-            <Entry Text="{Binding RenterName}" Placeholder="Full name" />
+            <!-- Make read-only when returned -->
+            <Entry Text="{Binding RenterName}" Placeholder="Full name">
+                <Entry.Triggers>
+                    <DataTrigger TargetType="Entry" Binding="{Binding IsReturned}" Value="True">
+                        <Setter Property="IsReadOnly" Value="True" />
+                        <Setter Property="BackgroundColor" Value="#EEEEEE" />
+                    </DataTrigger>
+                </Entry.Triggers>
+            </Entry>
 
             <Label Text="Rent date" />
-            <DatePicker Date="{Binding RentDate}" />
+            <!-- Disable when returned -->
+            <DatePicker Date="{Binding RentDate}">
+                <DatePicker.Triggers>
+                    <DataTrigger TargetType="DatePicker" Binding="{Binding IsReturned}" Value="True">
+                        <Setter Property="IsEnabled" Value="False" />
+                        <Setter Property="Opacity" Value="0.7" />
+                    </DataTrigger>
+                </DatePicker.Triggers>
+            </DatePicker>
 
             <Label Text="Return date" />
-            <DatePicker Date="{Binding ReturnDate}" />
+            <DatePicker Date="{Binding ReturnDate}">
+                <DatePicker.Triggers>
+                    <DataTrigger TargetType="DatePicker" Binding="{Binding IsReturned}" Value="True">
+                        <Setter Property="IsEnabled" Value="False" />
+                        <Setter Property="Opacity" Value="0.7" />
+                    </DataTrigger>
+                </DatePicker.Triggers>
+            </DatePicker>
 
             <Label Text="{Binding TotalPrice, StringFormat='Total: {0:C}'}" FontAttributes="Bold" />
 
+            <!-- Return photo preview -->
+            <Label Text="Return photo" />
+            <Image Source="{Binding ReturnImageUrl}" Aspect="AspectFill" HeightRequest="200" WidthRequest="300">
+                <Image.Triggers>
+                    <DataTrigger TargetType="Image" Binding="{Binding ReturnImageUrl}" Value="">
+                        <Setter Property="IsVisible" Value="False" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Image" Binding="{Binding ReturnImageUrl}" Value="{x:Null}">
+                        <Setter Property="IsVisible" Value="False" />
+                    </DataTrigger>
+                </Image.Triggers>
+            </Image>
+
             <HorizontalStackLayout Spacing="12">
+                <!-- Hide Save when returned -->
                 <Button Text="Save"
                         Command="{Binding SaveCommand}"
                         BackgroundColor="#2196F3"
                         TextColor="White"
-                        CornerRadius="6" />
+                        CornerRadius="6">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding IsReturned}" Value="True">
+                            <Setter Property="IsVisible" Value="False" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
 
+                <!-- Delete: hide when returned -->
                 <Button Text="Delete"
                         Command="{Binding DeleteCommand}"
                         BackgroundColor="#D32F2F"
                         TextColor="White"
-                        CornerRadius="6" />
+                        CornerRadius="6">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding IsReturned}" Value="True">
+                            <Setter Property="IsVisible" Value="False" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
             </HorizontalStackLayout>
 
         </VerticalStackLayout>

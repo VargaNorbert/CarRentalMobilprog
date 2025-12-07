@@ -46,6 +46,10 @@ namespace CarRental
         [ObservableProperty]
         decimal totalPrice;
 
+        // New property to expose the return photo path to the UI
+        [ObservableProperty]
+        string? returnImageUrl;
+
         public async Task LoadRentAsync(int rentId)
         {
             var r = await rentDb.GetRentAsync(rentId);
@@ -63,6 +67,7 @@ namespace CarRental
             ReturnDate = r.ReturnDate;
             IsReturned = r.IsReturned;
             TotalPrice = r.TotalPrice;
+            ReturnImageUrl = r.ReturnImageUrl; // populate return photo
 
             var car = await carDb.GetCarAsync(r.CarId);
             if (car != null)
@@ -123,6 +128,8 @@ namespace CarRental
                 loadedRent.ReturnDate = ReturnDate;
                 loadedRent.IsReturned = IsReturned;
                 loadedRent.TotalPrice = TotalPrice;
+                // persist any return photo path edited elsewhere (if applicable)
+                loadedRent.ReturnImageUrl = ReturnImageUrl;
 
                 await rentDb.UpdateRentAsync(loadedRent);
 
