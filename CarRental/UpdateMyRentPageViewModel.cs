@@ -46,7 +46,6 @@ namespace CarRental
         [ObservableProperty]
         decimal totalPrice;
 
-        // New property to expose the return photo path to the UI
         [ObservableProperty]
         string? returnImageUrl;
 
@@ -67,7 +66,7 @@ namespace CarRental
             ReturnDate = r.ReturnDate;
             IsReturned = r.IsReturned;
             TotalPrice = r.TotalPrice;
-            ReturnImageUrl = r.ReturnImageUrl; // populate return photo
+            ReturnImageUrl = r.ReturnImageUrl;
 
             var car = await carDb.GetCarAsync(r.CarId);
             if (car != null)
@@ -115,7 +114,6 @@ namespace CarRental
 
             try
             {
-                // Check overlapping rents but ignore the current rent record
                 var overlaps = await rentDb.GetOverlappingRentsAsync(CarId, RentDate.Date, ReturnDate.Date);
                 if (overlaps != null && overlaps.Any(r => r.Id != loadedRent.Id))
                 {
@@ -128,7 +126,6 @@ namespace CarRental
                 loadedRent.ReturnDate = ReturnDate;
                 loadedRent.IsReturned = IsReturned;
                 loadedRent.TotalPrice = TotalPrice;
-                // persist any return photo path edited elsewhere (if applicable)
                 loadedRent.ReturnImageUrl = ReturnImageUrl;
 
                 await rentDb.UpdateRentAsync(loadedRent);
@@ -176,7 +173,6 @@ namespace CarRental
 
                 await rentDb.DeleteRentAsync(loadedRent);
 
-                // If the rent wasn't returned, free the car
                 var car = await carDb.GetCarAsync(loadedRent.CarId);
                 if (car != null && !car.IsAvailable)
                 {

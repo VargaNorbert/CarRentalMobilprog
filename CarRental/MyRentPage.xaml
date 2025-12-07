@@ -29,8 +29,7 @@
                         <VerticalStackLayout Spacing="6">
                             <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
                                 <Label Text="{Binding RenterName}" FontAttributes="Bold" VerticalOptions="Center"/>
-                                <Label Text="{Binding CarId, StringFormat='Car Id: {0}'}" VerticalOptions="Center" />
-                                <Label Text="{Binding TotalPrice, StringFormat='Total: {0:C}'}" VerticalOptions="Center"/>
+                                <Label Text="{Binding TotalPrice, StringFormat='Total: {0:C0}'}" VerticalOptions="Center"/>
                             </HorizontalStackLayout>
 
                             <HorizontalStackLayout Spacing="12">
@@ -40,7 +39,6 @@
                             </HorizontalStackLayout>
 
                             <HorizontalStackLayout Spacing="12">
-                                <!-- Update button shown when NOT returned -->
                                 <Button Text="Update"
                                         Command="{Binding Source={x:Reference RentsCollection}, Path=BindingContext.UpdateRentCommand}"
                                         CommandParameter="{Binding .}">
@@ -51,7 +49,6 @@
                                     </Button.Triggers>
                                 </Button>
 
-                                <!-- Info button shown when returned; still navigates to update page -->
                                 <Button Text="Info"
                                         Command="{Binding Source={x:Reference RentsCollection}, Path=BindingContext.UpdateRentCommand}"
                                         CommandParameter="{Binding .}">
@@ -65,9 +62,16 @@
                                 <Button Text="Share"
                                         Command="{Binding Source={x:Reference RentsCollection}, Path=BindingContext.ShareRentCommand}"
                                         CommandParameter="{Binding .}" />
+
                                 <Button Text="Return"
                                         Command="{Binding Source={x:Reference RentsCollection}, Path=BindingContext.ReturnCarCommand}"
-                                        CommandParameter="{Binding .}" />
+                                        CommandParameter="{Binding .}">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsReturned}" Value="True">
+                                            <Setter Property="IsVisible" Value="False" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
                             </HorizontalStackLayout>
                         </VerticalStackLayout>
                     </Border>

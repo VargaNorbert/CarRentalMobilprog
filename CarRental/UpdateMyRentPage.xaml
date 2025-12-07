@@ -19,7 +19,6 @@
             </Frame>
 
             <Label Text="Renter name" />
-            <!-- Make read-only when returned -->
             <Entry Text="{Binding RenterName}" Placeholder="Full name">
                 <Entry.Triggers>
                     <DataTrigger TargetType="Entry" Binding="{Binding IsReturned}" Value="True">
@@ -30,7 +29,6 @@
             </Entry>
 
             <Label Text="Rent date" />
-            <!-- Disable when returned -->
             <DatePicker Date="{Binding RentDate}">
                 <DatePicker.Triggers>
                     <DataTrigger TargetType="DatePicker" Binding="{Binding IsReturned}" Value="True">
@@ -52,7 +50,6 @@
 
             <Label Text="{Binding TotalPrice, StringFormat='Total: {0:C}'}" FontAttributes="Bold" />
 
-            <!-- Return photo preview -->
             <Label Text="Return photo" />
             <Image Source="{Binding ReturnImageUrl}" Aspect="AspectFill" HeightRequest="200" WidthRequest="300">
                 <Image.Triggers>
@@ -66,7 +63,6 @@
             </Image>
 
             <HorizontalStackLayout Spacing="12">
-                <!-- Hide Save when returned -->
                 <Button Text="Save"
                         Command="{Binding SaveCommand}"
                         BackgroundColor="#2196F3"
@@ -79,7 +75,6 @@
                     </Button.Triggers>
                 </Button>
 
-                <!-- Delete: hide when returned -->
                 <Button Text="Delete"
                         Command="{Binding DeleteCommand}"
                         BackgroundColor="#D32F2F"

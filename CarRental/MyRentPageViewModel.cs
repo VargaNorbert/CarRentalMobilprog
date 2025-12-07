@@ -129,7 +129,6 @@ namespace CarRental
                 return;
             }
 
-            // Show informative popup and ask whether to proceed
             var info = "Take a picture of the car when you parked it on the spot.\n\n" +
                        "We need access to your camera to capture the photo.";
             var proceed = await page.DisplayAlert("Return car - Take photo", info, "Take photo", "Cancel");
@@ -138,7 +137,6 @@ namespace CarRental
 
             try
             {
-                // Request camera permission if not already granted
                 var currentStatus = await Permissions.CheckStatusAsync<Permissions.Camera>();
                 if (currentStatus != PermissionStatus.Granted)
                 {
@@ -168,7 +166,6 @@ namespace CarRental
                         await stream.CopyToAsync(localFileStream);
                     }
 
-                    // update in-memory model and persist immediately
                     rent.ReturnImageUrl = localPath;
                     rent.IsReturned = true;
 

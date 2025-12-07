@@ -40,14 +40,12 @@ namespace CarRental
 
         partial void OnRentDateChanged(DateTime value)
         {
-            // ensure rent date is not before today
             if (value < DateTime.Today)
             {
                 RentDate = DateTime.Today;
-                return; // RentDate setter will re-invoke this method with corrected value
+                return;
             }
 
-            // ensure return date is at least the rent date
             if (ReturnDate < RentDate)
             {
                 ReturnDate = RentDate.AddDays(1);
@@ -58,7 +56,6 @@ namespace CarRental
 
         partial void OnReturnDateChanged(DateTime value)
         {
-            // ensure return date never falls before rent date
             if (value < RentDate)
             {
                 ReturnDate = RentDate.AddDays(1);
@@ -81,7 +78,6 @@ namespace CarRental
             TotalPrice = Car.DailyRentPrice * days;
         }
 
-        // modify SaveRentAsync to check for overlapping rents before inserting
         [RelayCommand]
         public async Task SaveRentAsync()
         {
@@ -99,7 +95,6 @@ namespace CarRental
 
             try
             {
-                // check for overlapping bookings
                 var overlaps = await rentDb.GetOverlappingRentsAsync(Car.Id, RentDate.Date, ReturnDate.Date);
                 if (overlaps != null && overlaps.Count > 0)
                 {

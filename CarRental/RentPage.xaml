@@ -25,11 +25,9 @@
                         <Entry Text="{Binding RenterName}" Placeholder="Full name" />
 
                         <Label Text="Rent date" />
-                        <!-- cannot pick before today -->
                         <DatePicker Date="{Binding RentDate, Mode=TwoWay}" MinimumDate="{x:Static sys:DateTime.Today}" />
 
                         <Label Text="Return date" />
-                        <!-- cannot pick before start date (bound to RentDate) -->
                         <DatePicker Date="{Binding ReturnDate, Mode=TwoWay}" MinimumDate="{Binding RentDate}" />
 
                         <Label Text="{Binding TotalPrice, StringFormat='Total: {0:C0}'}" FontAttributes="Bold" />
